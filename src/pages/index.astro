@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Terminal from "../components/Terminal.astro";
-import { SSH_HOST, profile } from "../terminal/profile.ts";
+import { SSH_HOST, SSH_LIVE, profile } from "../terminal/profile.ts";
 ---
 
 <BaseLayout>
   <h1 class="sr-only">{profile.name}, {profile.role.toLowerCase()} in {profile.location}</h1>
   <Terminal />
-  <p class="ssh-hint">ssh {SSH_HOST}</p>
+  {SSH_LIVE && <p class="ssh-hint">ssh {SSH_HOST}</p>}
 </BaseLayout>

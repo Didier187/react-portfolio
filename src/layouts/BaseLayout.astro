@@ -2,7 +2,7 @@
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import Backdrop from "../components/Backdrop.astro";
-import { SSH_HOST, profile } from "../terminal/profile.ts";
+import { SSH_HOST, SSH_LIVE, profile } from "../terminal/profile.ts";
 
 interface Props {
   title?: string;
@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title = `${profile.name} · ${profile.role}`,
-  description = `${profile.role} in ${profile.location}. ${profile.intro} Also on SSH: ssh ${SSH_HOST}`,
+  description = `${profile.role} in ${profile.location}. ${profile.intro}${SSH_LIVE ? ` Also on SSH: ssh ${SSH_HOST}` : ""}`,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), Astro.site);

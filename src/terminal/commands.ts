@@ -5,7 +5,7 @@
  * Output is a list of lines; a line is a list of styled spans. Keep lines within ~76 columns
  * so they fit an 80-column terminal.
  */
-import { SITE_URL, SSH_HOST, approach, contact, experience, profile, projects, stack } from "./profile.ts";
+import { SITE_URL, SSH_HOST, SSH_LIVE, approach, contact, experience, profile, projects, stack } from "./profile.ts";
 
 export type Tone = "accent" | "accent2" | "muted" | "bold" | "link" | "cmd" | "warn";
 
@@ -164,7 +164,7 @@ const commands: Record<string, Command> = {
     run: (_args, surface) =>
       out(
         ...Object.entries(commands)
-          .filter(([name, command]) => !command.hidden && (surface === "web" || name !== "ssh"))
+          .filter(([name, command]) => !command.hidden && offered(name, surface))
           .map(([name, command]): Line => [s("  "), cmd(name), s(`${" ".repeat(12 - name.length)}${command.summary}`, "muted")]),
       ),
   },
@@ -218,8 +218,11 @@ const ALIASES: Record<string, string> = {
   neofetch: "whoami",
 };
 
+/** `ssh` only makes sense on the web page, and only once the SSH server is hosted. */
+const offered = (name: string, surface: Surface) => name !== "ssh" || (surface === "web" && SSH_LIVE);
+
 export function complete(partial: string, surface: Surface): string[] {
-  const names = Object.keys(commands).filter((name) => !commands[name]!.hidden && (surface === "web" || name !== "ssh"));
+  const names = Object.keys(commands).filter((name) => !commands[name]!.hidden && offered(name, surface));
   return partial ? names.filter((name) => name.startsWith(partial.toLowerCase())) : [];
 }
 
@@ -230,7 +233,7 @@ export function run(input: string, surface: Surface): Result {
   const lower = rawName.toLowerCase();
   const name = ALIASES[lower] ?? lower;
   const command = commands[name];
-  if (!command || (name === "ssh" && surface === "ssh")) {
+  if (!command || !offered(name, surface)) {
     return out([s(`  command not found: ${rawName.slice(0, 40)}`, "warn"), s("  ·  try ", "muted"), cmd("help")]);
   }
   return command.run(args, surface);

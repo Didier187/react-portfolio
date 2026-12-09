@@ -5,6 +5,8 @@
 
 /** The address people type: `ssh <SSH_HOST>`. Must be a DNS-only (grey cloud) record. */
 export const SSH_HOST = "ssh.didierh.dev";
+/** Is the SSH server actually hosted? While false, the site doesn't advertise `ssh` anywhere. */
+export const SSH_LIVE = false;
 export const SITE_URL = "https://didierh.dev";
 
 export const START_YEAR = 2019;

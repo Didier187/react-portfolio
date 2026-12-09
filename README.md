@@ -1,11 +1,6 @@
 # didierh.dev
 
-Personal site, built with Astro and deployed as static assets on Cloudflare. One page, a terminal, and the same terminal is also reachable over SSH:
-
-```sh
-ssh ssh.didierh.dev
-ssh ssh.didierh.dev products   # run one command and leave
-```
+Personal site, built with Astro and deployed as static assets on Cloudflare. One page, a terminal. The same terminal can also be served over SSH (`ssh/`), but that server is **not hosted yet**, so the site doesn't mention it (see [SSH server](#ssh-server)).
 
 ## Where things live
 
@@ -36,7 +31,17 @@ Cloudflare Web Analytics for the site in the dashboard.
 
 ## SSH server
 
-Cloudflare's proxy only carries HTTP, so SSH runs as a small separate service on any host that
+**Status: not hosted.** `SSH_LIVE` in `src/terminal/profile.ts` is `false`, which hides the `ssh`
+command, the hint under the terminal and the SSH line in the meta description. Once the server
+below is running and the DNS record exists, set it to `true` and redeploy the site. Visitors then use:
+
+```sh
+ssh ssh.didierh.dev
+ssh ssh.didierh.dev products   # run one command and leave
+```
+
+Cloudflare can't host this on Workers Paid: Containers have no public TCP port, and Spectrum
+(which forwards SSH) needs a Pro zone plan and still needs a server behind it. Cloudflare's proxy only carries HTTP, so SSH runs as a small separate service on any host that
 gives you a public IP and port 22 (a $4–6/month VPS such as Hetzner or DigitalOcean, Fly.io with
 a dedicated IPv4, etc.).
 
