@@ -1,0 +1,30 @@
+---
+import type { Line } from "../terminal/commands.ts";
+
+interface Props {
+  line: Line;
+}
+const { line } = Astro.props;
+---
+
+<div class="term-line">
+  {
+    line.map((span) =>
+      span.run ? (
+        <button type="button" class:list={["t", span.tone && `t-${span.tone}`]} data-run={span.run}>
+          {span.text}
+        </button>
+      ) : span.href ? (
+        <a
+          class:list={["t", span.tone && `t-${span.tone}`]}
+          href={span.href}
+          {...(span.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          {span.text}
+        </a>
+      ) : (
+        <span class:list={["t", span.tone && `t-${span.tone}`]}>{span.text}</span>
+      ),
+    )
+  }
+</div>

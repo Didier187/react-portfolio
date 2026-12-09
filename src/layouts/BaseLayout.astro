@@ -1,0 +1,60 @@
+---
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+import Backdrop from "../components/Backdrop.astro";
+import { SSH_HOST, profile } from "../terminal/profile.ts";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.name} · ${profile.role}`,
+  description = `${profile.role} in ${profile.location}. ${profile.intro} Also on SSH: ssh ${SSH_HOST}`,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), Astro.site);
+const image = new URL("/og/home.png", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Theme follows the system setting, set before first paint and updated live. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const light = matchMedia("(prefers-color-scheme: light)");
+        const apply = () => root.setAttribute("data-theme", light.matches ? "light" : "dark");
+        apply();
+        light.addEventListener("change", apply);
+        // Shared animation clock: the aurora resumes at the same phase on every page.
+        root.style.setProperty("--clock", String((Math.floor(Date.now() / 100) / 10) % 100000));
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <meta name="theme-color" content="#030507" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f8f9" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <Backdrop />
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

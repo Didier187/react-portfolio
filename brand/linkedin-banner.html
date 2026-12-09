@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+  LinkedIn banner (1584×396) in the style of didier.one: the Thousandfold node field, with the
+  pointer's "parted" mesh frozen in place. Open in a browser at exactly 1584×396 and screenshot.
+  Text sits on the right: LinkedIn's profile photo covers the bottom-left of the banner.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LinkedIn banner</title>
+    <style>
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #030507;
+      }
+      .banner {
+        position: relative;
+        width: 1584px;
+        height: 396px;
+        overflow: hidden;
+        background: #030507;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        color: #eaf6f8;
+      }
+      .glow {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(55% 70% at 62% -20%, rgba(143, 244, 253, 0.16), transparent 70%),
+          radial-gradient(40% 70% at 104% 110%, rgba(169, 155, 255, 0.14), transparent 70%),
+          radial-gradient(30% 60% at -4% 60%, rgba(143, 244, 253, 0.06), transparent 70%);
+      }
+      .aurora {
+        position: absolute;
+        inset: -40% -10% 10% -10%;
+        filter: blur(48px);
+        opacity: 0.45;
+      }
+      .aurora::before,
+      .aurora::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+      }
+      .aurora::before {
+        width: 55%;
+        height: 70%;
+        left: 22%;
+        top: 12%;
+        background: radial-gradient(closest-side, rgba(143, 244, 253, 0.22), transparent);
+      }
+      .aurora::after {
+        width: 45%;
+        height: 65%;
+        right: -4%;
+        top: 30%;
+        background: radial-gradient(closest-side, rgba(169, 155, 255, 0.2), transparent);
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(120% 120% at 55% 40%, transparent 55%, rgba(0, 0, 0, 0.6) 100%),
+          linear-gradient(90deg, transparent 40%, rgba(3, 5, 7, 0.55) 62%, rgba(3, 5, 7, 0.55) 92%, transparent 100%);
+      }
+      .text {
+        position: absolute;
+        right: 96px;
+        top: 50%;
+        transform: translateY(-54%);
+        text-align: left;
+      }
+      .prompt {
+        font-size: 17px;
+        color: #7f939b;
+        margin-bottom: 14px;
+      }
+      .prompt .host {
+        color: #a99bff;
+      }
+      .prompt .cmd {
+        color: #eaf6f8;
+      }
+      .name {
+        font-size: 50px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        color: #ffffff;
+      }
+      .role {
+        margin-top: 12px;
+        font-size: 22px;
+        color: #a3b5bd;
+      }
+      .craft {
+        margin-top: 18px;
+        font-size: 17px;
+        color: #8ff4fd;
+        text-shadow: 0 0 14px rgba(143, 244, 253, 0.35);
+      }
+      .craft .dot {
+        color: #4d6068;
+        text-shadow: none;
+      }
+      .url {
+        position: absolute;
+        right: 96px;
+        bottom: 26px;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        color: #6b7f87;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner" id="banner">
+      <div class="glow"></div>
+      <div class="aurora"></div>
+      <canvas id="field" width="3168" height="792" style="width: 1584px; height: 396px"></canvas>
+      <div class="vignette"></div>
+      <div class="text">
+        <div class="prompt">guest@<span class="host">didier.one</span>:~$ <span class="cmd">whoami</span></div>
+        <div class="name">Didier Hategekimana</div>
+        <div class="role">Senior product engineer · Sydney</div>
+        <div class="craft">product <span class="dot">·</span> design <span class="dot">·</span> engineering <span class="dot">·</span> AI</div>
+      </div>
+      <div class="url">didier.one</div>
+    </div>
+
+    <script>
+      // A still frame of the site's node field: an even grid that breathes slightly, parted and lit
+      // where the "pointer" rests, with links between lit neighbours (same rules as backdrop.ts).
+      const canvas = document.getElementById("field");
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+      const W = 1584;
+      const H = 396;
+      const RGB = "143, 244, 253";
+      const spacing = 22;
+      const columns = Math.ceil(W / spacing) + 1;
+      const rows = Math.ceil(H / spacing) + 1;
+      const marginX = (W - (columns - 1) * spacing) / 2;
+      const marginY = (H - (rows - 1) * spacing) / 2;
+
+      // Where the pointer rests: open space between the photo (bottom-left) and the text (right).
+      const pointer = { x: 610, y: 165, radius: 165 };
+      const nodes = [];
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const homeX = marginX + column * spacing;
+          const homeY = marginY + row * spacing;
+          let x = homeX + Math.sin(homeY * 0.011 + 1.7) * 1.6;
+          let y = homeY + Math.cos(homeX * 0.009 + 0.4) * 1.6;
+          let glow = 0;
+
+          const dx = homeX - pointer.x;
+          const dy = homeY - pointer.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          if (distance < pointer.radius) {
+            const falloff = 1 - distance / pointer.radius;
+            const push = falloff * falloff * 16;
+            x += (dx / distance) * push;
+            y += (dy / distance) * push;
+            glow = falloff * 0.9;
+          }
+
+          nodes.push({ x, y, glow, column, row });
+        }
+      }
+
+      // Links between lit neighbours.
+      ctx.lineWidth = 0.8;
+      for (const node of nodes) {
+        if (node.glow < 0.22) continue;
+        const index = node.row * columns + node.column;
+        const neighbours = [node.column < columns - 1 ? nodes[index + 1] : null, node.row < rows - 1 ? nodes[index + columns] : null];
+        for (const other of neighbours) {
+          if (!other || other.glow < 0.22) continue;
+          ctx.strokeStyle = `rgba(${RGB}, ${Math.min(node.glow, other.glow) * 0.32})`;
+          ctx.beginPath();
+          ctx.moveTo(node.x, node.y);
+          ctx.lineTo(other.x, other.y);
+          ctx.stroke();
+        }
+      }
+
+      // Nodes.
+      for (const node of nodes) {
+        const alpha = Math.max(0.03, 0.1 + node.glow * 0.8);
+        const size = alpha >= 0.4 ? 2 : 1.4;
+        ctx.fillStyle = `rgba(${RGB}, ${alpha})`;
+        ctx.fillRect(node.x - size / 2, node.y - size / 2, size, size);
+      }
+    </script>
+  </body>
+</html>

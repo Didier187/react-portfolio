@@ -1,0 +1,35 @@
+---
+import TerminalLine from "./TerminalLine.astro";
+import { PROMPT_HOST, PROMPT_USER, welcome } from "../terminal/commands.ts";
+---
+
+<section class="terminal" aria-label="Interactive terminal">
+  <div class="terminal-bar" aria-hidden="true">{PROMPT_USER}@{PROMPT_HOST}</div>
+  <div class="terminal-screen" data-terminal-screen>
+    <div class="terminal-output" data-terminal-output role="log" aria-live="polite">
+      {welcome().map((line) => <TerminalLine line={line} />)}
+    </div>
+    <form class="terminal-input" data-terminal-form autocomplete="off">
+      <label for="terminal-command" class="terminal-prompt">
+        <span class="t-muted">{PROMPT_USER}@</span><span class="t-accent2">{PROMPT_HOST}</span><span class="t-muted">:~$</span>
+      </label>
+      <input
+        id="terminal-command"
+        name="command"
+        type="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        enterkeyhint="go"
+        maxlength="200"
+      />
+    </form>
+  </div>
+</section>
+
+<script>
+  import { startTerminal } from "../scripts/terminal.ts";
+
+  const root = document.querySelector<HTMLElement>(".terminal");
+  if (root) startTerminal(root);
+</script>

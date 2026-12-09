@@ -1,0 +1,18 @@
+---
+// Decorative backdrop from Thousandfold: soft light, a drifting aurora, the reactive node field
+// and a vignette that keeps the reading column legible.
+---
+
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop-glow"></div>
+  <div class="backdrop-aurora"></div>
+  <canvas class="backdrop-canvas"></canvas>
+  <div class="backdrop-vignette"></div>
+</div>
+
+<script>
+  import { startBackdrop } from "../scripts/backdrop.ts";
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".backdrop-canvas");
+  if (canvas) startBackdrop(canvas);
+</script>

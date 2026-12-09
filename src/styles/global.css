@@ -1,0 +1,329 @@
+/* ─── Theme ───────────────────────────────────────────────────
+   Dark is Thousandfold's space: near-black, cold cyan light, a violet second light.
+   Light is the same backdrop on a pale ground, with darker teal nodes.
+   It follows the system setting: <html data-theme> is set before first paint (BaseLayout). */
+:root,
+html[data-theme="dark"] {
+  --page: #030507;
+  --ink: #eaf6f8;
+  --ink-muted: #7f939b;
+  --field-rgb: 143, 244, 253;
+  --light-rgb: 143, 244, 253;
+  --light-2-rgb: 169, 155, 255;
+  --light-strength: 1;
+  --vignette-edge: rgba(0, 0, 0, 0.65);
+  --vignette-column: rgba(3, 5, 7, 0.35);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --page: #f4f8f9;
+  --ink: #1a1a1a;
+  --ink-muted: #5f6b70;
+  --field-rgb: 18, 104, 122;
+  --light-rgb: 60, 190, 205;
+  --light-2-rgb: 140, 125, 240;
+  --light-strength: 0.9;
+  --vignette-edge: rgba(214, 226, 230, 0.7);
+  --vignette-column: rgba(244, 248, 249, 0.45);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The page colour lives on <html>, so the fixed backdrop (z-index -1) shows through <body>. */
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  /* Anchored near the top, so the terminal grows downward as output arrives instead of jumping. */
+  align-content: start;
+  justify-content: center;
+  justify-items: center;
+  padding: clamp(24px, 16vh, 160px) 16px 24px;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--light-rgb));
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ─── Backdrop (from Thousandfold) ─────────────────────────── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-glow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--light-strength);
+  background:
+    radial-gradient(70% 45% at 50% -8%, rgba(var(--light-rgb), 0.16), transparent 70%),
+    radial-gradient(45% 35% at 105% 100%, rgba(var(--light-2-rgb), 0.11), transparent 70%),
+    radial-gradient(40% 30% at -5% 70%, rgba(var(--light-rgb), 0.06), transparent 70%);
+}
+
+/* Slow aurora: two soft light masses drifting across the top of the space. */
+.backdrop-aurora {
+  position: absolute;
+  inset: -20% -20% 40% -20%;
+  filter: blur(48px);
+  opacity: calc(0.45 * var(--light-strength));
+}
+
+.backdrop-aurora::before,
+.backdrop-aurora::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* --clock (set in <head>) resumes the drift at the same phase on every page. */
+.backdrop-aurora::before {
+  width: 70%;
+  height: 60%;
+  left: 5%;
+  top: 10%;
+  background: radial-gradient(closest-side, rgba(var(--light-rgb), 0.22), transparent);
+  animation: aurora-a 40s ease-in-out calc(var(--clock, 0) * -1s) infinite alternate;
+}
+
+.backdrop-aurora::after {
+  width: 60%;
+  height: 55%;
+  right: 0;
+  top: 20%;
+  background: radial-gradient(closest-side, rgba(var(--light-2-rgb), 0.2), transparent);
+  animation: aurora-b 52s ease-in-out calc(var(--clock, 0) * -1s) infinite alternate;
+}
+
+@keyframes aurora-a {
+  0% {
+    transform: translate(-8%, 0) scale(1);
+  }
+  50% {
+    transform: translate(14%, 8%) scale(1.15);
+  }
+  100% {
+    transform: translate(28%, -4%) scale(0.95);
+  }
+}
+
+@keyframes aurora-b {
+  0% {
+    transform: translate(10%, 6%) scale(1.1);
+  }
+  50% {
+    transform: translate(-16%, -6%) scale(0.9);
+  }
+  100% {
+    transform: translate(-30%, 10%) scale(1.2);
+  }
+}
+
+.backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Darkens the edges and the reading column slightly, so text always stays legible. */
+.backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, var(--vignette-edge) 100%),
+    linear-gradient(90deg, transparent 0%, var(--vignette-column) 30%, var(--vignette-column) 70%, transparent 100%);
+}
+
+/* ─── Terminal ──────────────────────────────────────────────── */
+/* Always dark, like a real terminal; light mode only softens its shadow. */
+.terminal {
+  --term-bg: rgba(6, 11, 15, 0.78);
+  --term-line: rgba(140, 225, 255, 0.14);
+  --term-text: #dbe9ec;
+  --term-muted: #7f939b;
+  --term-accent: #8ff4fd;
+  --term-accent2: #a99bff;
+  --term-cmd: #e9bc3f;
+  --term-warn: #ff8a7a;
+  width: min(720px, calc(100vw - 32px));
+  border: 1px solid var(--term-line);
+  border-radius: 10px;
+  background: var(--term-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.7),
+    0 0 60px -30px rgba(143, 244, 253, 0.45);
+  overflow: hidden;
+  color: var(--term-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+html[data-theme="light"] .terminal {
+  --term-bg: rgba(8, 14, 18, 0.9);
+  box-shadow: 0 30px 70px -25px rgba(10, 40, 50, 0.45);
+}
+
+.terminal-bar {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--term-line);
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--term-muted);
+}
+
+.terminal-screen {
+  max-height: min(72vh, 640px);
+  overflow-y: auto;
+  padding: 8px 16px 18px;
+  cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 244, 253, 0.25) transparent;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 1.6em;
+  /* Hanging indent: on narrow screens wrapped text lines up under the text, not the margin. */
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.t-accent {
+  color: var(--term-accent);
+}
+.t-accent2 {
+  color: var(--term-accent2);
+}
+.t-muted {
+  color: var(--term-muted);
+}
+.t-bold {
+  color: #fff;
+  font-weight: 600;
+}
+.t-cmd {
+  color: var(--term-cmd);
+}
+.t-warn {
+  color: var(--term-warn);
+}
+
+.terminal a.t {
+  color: var(--term-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(143, 244, 253, 0.35);
+  text-underline-offset: 3px;
+}
+
+/* Commands in the output are buttons: they run when clicked. */
+.terminal button.t {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.terminal a.t:hover,
+.terminal button.t:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+
+.terminal-input {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6ch;
+}
+
+.terminal-prompt {
+  flex: none;
+  white-space: nowrap;
+}
+
+.terminal-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--term-text);
+  caret-color: var(--term-accent);
+  font: inherit;
+}
+
+.ssh-hint {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  user-select: all;
+}
+
+/* ─── 404 ───────────────────────────────────────────────────── */
+.not-found {
+  text-align: center;
+  color: var(--ink);
+}
+.not-found .t-warn {
+  color: #ff8a7a;
+}
+.not-found a {
+  color: rgb(var(--light-rgb));
+}
+
+@media (max-width: 600px) {
+  .terminal {
+    font-size: 12.5px;
+  }
+  .terminal-screen {
+    padding: 6px 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-aurora::before,
+  .backdrop-aurora::after {
+    animation: none !important;
+  }
+}
