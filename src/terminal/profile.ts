@@ -4,8 +4,8 @@
  */
 
 /** The address people type: `ssh <SSH_HOST>`. Must be a DNS-only (grey cloud) record. */
-export const SSH_HOST = "ssh.didier.one";
-export const SITE_URL = "https://www.didier.one";
+export const SSH_HOST = "ssh.didierh.dev";
+export const SITE_URL = "https://didierh.dev";
 
 export const START_YEAR = 2019;
 const YEARS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];

@@ -1,10 +1,10 @@
-# didier.one
+# didierh.dev
 
 Personal site, built with Astro and deployed as static assets on Cloudflare. One page, a terminal, and the same terminal is also reachable over SSH:
 
 ```sh
-ssh ssh.didier.one
-ssh ssh.didier.one products   # run one command and leave
+ssh ssh.didierh.dev
+ssh ssh.didierh.dev products   # run one command and leave
 ```
 
 ## Where things live
@@ -29,8 +29,9 @@ npm run preview   # build + serve with wrangler, exactly as Cloudflare will
 npm run deploy    # build + wrangler deploy
 ```
 
-After the first deploy, attach `didier.one` and `www.didier.one` to the Worker under
-**Workers & Pages → didier-portfolio → Settings → Domains & Routes**. For analytics, turn on
+`wrangler.jsonc` attaches the Worker to `didierh.dev` as a custom domain. `www.didierh.dev` is a
+proxied placeholder record plus a zone redirect rule (`https://www.*` → `https://${1}`, 301), and
+**Always Use HTTPS** is on, so every address ends at `https://didierh.dev`. For analytics, turn on
 Cloudflare Web Analytics for the site in the dashboard.
 
 ## SSH server

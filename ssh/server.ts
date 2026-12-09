@@ -1,5 +1,5 @@
 /**
- * SSH front door: `ssh ssh.didier.one` drops visitors into the same terminal as the website's
+ * SSH front door: `ssh ssh.didierh.dev` drops visitors into the same terminal as the website's
  * front page (commands live in ../src/terminal/commands.ts).
  *
  * There is no real shell here. Anyone may connect (every auth method is accepted), and the only
@@ -202,7 +202,7 @@ let open = 0;
 const server = new ssh2.Server(
   {
     hostKeys: [loadHostKey()],
-    ident: "didier.one",
+    ident: "didierh.dev",
   },
   (client: Connection, info) => {
     const address = info.ip;
@@ -255,7 +255,7 @@ const server = new ssh2.Server(
           interactive(stream, colour && pty, touch);
         });
 
-        // `ssh ssh.didier.one projects`: run one command and leave.
+        // `ssh ssh.didierh.dev projects`: run one command and leave.
         session.on("exec", (accept, _reject, details) => {
           const stream = accept();
           stream.on("error", () => {});

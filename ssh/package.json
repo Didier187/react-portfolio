@@ -2,7 +2,7 @@
   "name": "didier-ssh",
   "private": true,
   "type": "module",
-  "description": "SSH front door for didier.one: `ssh ssh.didier.one`. Same commands as the website terminal.",
+  "description": "SSH front door for didierh.dev: `ssh ssh.didierh.dev`. Same commands as the website terminal.",
   "engines": { "node": ">=22.18" },
   "scripts": {
     "start": "node server.ts"

@@ -38,7 +38,7 @@ interface Command {
 }
 
 export const PROMPT_USER = "guest";
-export const PROMPT_HOST = "didier.one";
+export const PROMPT_HOST = "didierh.dev";
 
 const WIDTH = 72;
 

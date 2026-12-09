@@ -6,5 +6,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // The site lives on the apex only. www.didierh.dev is a redirect rule in the zone, not a second host.
+  "routes": [{ "pattern": "didierh.dev", "custom_domain": true }]
 }
