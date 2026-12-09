@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
-  LinkedIn banner (1584×396) in the style of didier.one: the Thousandfold node field, with the
+  LinkedIn banner (1584×396) in the style of didierh.dev: the Thousandfold node field, with the
   pointer's "parted" mesh frozen in place. Open in a browser at exactly 1584×396 and screenshot.
   Text sits on the right: LinkedIn's profile photo covers the bottom-left of the banner.
+  Open with ?og for the 1200×630 share image (public/og/home.png): text left, mesh right.
 -->
 <html lang="en">
   <head>
@@ -121,6 +122,20 @@
         letter-spacing: 0.08em;
         color: #6b7f87;
       }
+
+      /* ?og: 1200×630 share image */
+      .og .banner { width: 1200px; height: 630px; }
+      .og .vignette {
+        background:
+          radial-gradient(120% 120% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.6) 100%),
+          linear-gradient(90deg, rgba(3, 5, 7, 0.6) 0%, rgba(3, 5, 7, 0.45) 55%, transparent 80%);
+      }
+      .og .text { left: 88px; right: auto; transform: translateY(-50%); }
+      .og .prompt { font-size: 22px; margin-bottom: 20px; }
+      .og .name { font-size: 64px; }
+      .og .role { margin-top: 16px; font-size: 28px; }
+      .og .craft { margin-top: 26px; font-size: 22px; }
+      .og .url { left: 88px; right: auto; bottom: 44px; font-size: 18px; }
     </style>
   </head>
   <body>
@@ -130,22 +145,28 @@
       <canvas id="field" width="3168" height="792" style="width: 1584px; height: 396px"></canvas>
       <div class="vignette"></div>
       <div class="text">
-        <div class="prompt">guest@<span class="host">didier.one</span>:~$ <span class="cmd">whoami</span></div>
+        <div class="prompt">guest@<span class="host">didierh.dev</span>:~$ <span class="cmd">whoami</span></div>
         <div class="name">Didier Hategekimana</div>
         <div class="role">Senior product engineer · Sydney</div>
         <div class="craft">product <span class="dot">·</span> design <span class="dot">·</span> engineering <span class="dot">·</span> AI</div>
       </div>
-      <div class="url">didier.one</div>
+      <div class="url">didierh.dev</div>
     </div>
 
     <script>
       // A still frame of the site's node field: an even grid that breathes slightly, parted and lit
       // where the "pointer" rests, with links between lit neighbours (same rules as backdrop.ts).
+      const og = new URLSearchParams(location.search).has("og");
+      if (og) document.documentElement.classList.add("og");
+      const W = og ? 1200 : 1584;
+      const H = og ? 630 : 396;
       const canvas = document.getElementById("field");
+      canvas.width = W * 2;
+      canvas.height = H * 2;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
       const ctx = canvas.getContext("2d");
       ctx.scale(2, 2);
-      const W = 1584;
-      const H = 396;
       const RGB = "143, 244, 253";
       const spacing = 22;
       const columns = Math.ceil(W / spacing) + 1;
@@ -154,7 +175,7 @@
       const marginY = (H - (rows - 1) * spacing) / 2;
 
       // Where the pointer rests: open space between the photo (bottom-left) and the text (right).
-      const pointer = { x: 610, y: 165, radius: 165 };
+      const pointer = og ? { x: 1010, y: 225, radius: 185 } : { x: 610, y: 165, radius: 165 };
       const nodes = [];
       for (let row = 0; row < rows; row++) {
         for (let column = 0; column < columns; column++) {
