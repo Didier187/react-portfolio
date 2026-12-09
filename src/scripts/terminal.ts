@@ -81,7 +81,6 @@ export function startTerminal(root: HTMLElement): void {
       } catch {}
     }
     cursor = history.length;
-    if (result.open) window.open(result.open, "_blank", "noopener");
     scrollToEnd();
   };
 

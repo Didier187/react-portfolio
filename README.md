@@ -6,7 +6,7 @@ Personal site, built with Astro and deployed as static assets on Cloudflare. One
 
 | Path | What |
 | --- | --- |
-| `src/terminal/profile.ts` | **All the copy**: intro, about, experience, products, approach, contact. Edit here; the site and SSH both update. |
+| `src/terminal/profile.ts` | **All the copy**: intro, about, experience, approach, contact. Edit here; the site and SSH both update. |
 | `src/terminal/commands.ts` | Terminal commands, shared by the web page and the SSH server |
 | `src/pages/index.astro` | The one page: the terminal over the background |
 | `src/scripts/backdrop.ts` | The animated node-field background (ported from Thousandfold) |
@@ -37,7 +37,7 @@ below is running and the DNS record exists, set it to `true` and redeploy the si
 
 ```sh
 ssh ssh.didierh.dev
-ssh ssh.didierh.dev products   # run one command and leave
+ssh ssh.didierh.dev experience   # run one command and leave
 ```
 
 Cloudflare can't host this on Workers Paid: Containers have no public TCP port, and Spectrum

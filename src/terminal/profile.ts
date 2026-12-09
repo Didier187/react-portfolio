@@ -26,7 +26,6 @@ export const profile = {
   intro: "I build products from zero to one, and own every layer: product, design, engineering and AI.",
   about: [
     `${yearsBuilding()} years building for the web. Today I'm a senior product engineer at Style Arcade. Before that I built the frontend of Zitcha's retail media platform, used by Coles, Sports Direct, Village Cinemas and Adore Beauty, and modernised legacy systems for government, banking and education at Clear Dynamics.`,
-    "Outside work I build zero to one. Five products of my own are live, from AI tools to ad automation to regulated workflows for migration agents, each taken from problem to design to production.",
     "AI is native to how I work. I design with it, build with it, and ship it inside products: model choice, prompting, pipelines, agents, and the interface that makes it trustworthy.",
     "Offline: motorcycles, books, family.",
   ],
@@ -62,35 +61,6 @@ export const approach: [label: string, text: string][] = [
 ];
 
 export const stack = "TypeScript · React · Astro · Node · Cloudflare Workers, D1, R2, Queues, Workers AI · Stripe";
-
-/** Live products. The tagline says what it is and what was hard about it. */
-export const projects: { name: string; url: string; tagline: string }[] = [
-  {
-    name: "Thumbsmith",
-    url: "https://thumbsmith.app",
-    tagline: "AI YouTube thumbnail generator. Image models, a layered canvas editor, readability scoring, billing.",
-  },
-  {
-    name: "UVisa",
-    url: "https://uvisa.app",
-    tagline: "Two-sided platform for visa applicants and registered migration agents, with tamper-evident document records.",
-  },
-  {
-    name: "Five Minute Ads",
-    url: "https://fiveminuteads.com",
-    tagline: "Launch Meta ads without the ads manager. Ads API integration on queues and scheduled jobs.",
-  },
-  {
-    name: "Quokka PDF",
-    url: "https://quokkapdf.com",
-    tagline: "Edit PDF text in the browser. MuPDF compiled to WebAssembly; no server, nothing uploaded.",
-  },
-  {
-    name: "Citizenship Test",
-    url: "https://citizenshiptestpractice.com",
-    tagline: "Australian citizenship test prep, on the web and Android.",
-  },
-];
 
 export const contact = {
   email: "sturdy-equal-booth@duck.com",

@@ -6,7 +6,7 @@
  * WIDTH columns so it fits an 80-column terminal. On the web it isn't: the browser wraps it,
  * and two-column rows (see `row`) keep a real label column that stacks on small screens.
  */
-import { SITE_URL, SSH_HOST, SSH_LIVE, approach, contact, experience, profile, projects, stack } from "./profile.ts";
+import { SITE_URL, SSH_HOST, SSH_LIVE, approach, contact, experience, profile, stack } from "./profile.ts";
 
 export type Tone = "accent" | "accent2" | "muted" | "bold" | "link" | "cmd" | "warn";
 
@@ -32,8 +32,6 @@ export interface Result {
   clear?: boolean;
   /** End the session (SSH) after printing. */
   exit?: boolean;
-  /** Web only: open this URL in a new tab. */
-  open?: string;
 }
 
 interface Command {
@@ -94,7 +92,7 @@ const row = (surface: Surface, width: number, label: Span | null, text: Span[]):
   return [[pad(label), { ...only, text: first }], ...rest.map((line): Line => [pad(null), { ...only, text: line }])];
 };
 
-const MENU = ["about", "experience", "products", "approach", "contact"];
+const MENU = ["about", "experience", "approach", "contact"];
 
 const menu = (): Line => [s("  "), ...MENU.flatMap((name, index) => (index === 0 ? [cmd(name)] : [s("  ·  ", "muted"), cmd(name)]))];
 
@@ -131,18 +129,6 @@ const commands: Record<string, Command> = {
           ...(index > 0 ? [blank] : []),
           ...row(surface, 12, s(years, "muted"), [s(company.padEnd(16), "bold"), s(role, "accent")]),
           ...(summary ? row(surface, 12, null, [s(summary, "muted")]) : []),
-        ]),
-      ),
-  },
-
-  products: {
-    summary: "what I've built and shipped",
-    run: (_args, surface) =>
-      out(
-        ...projects.flatMap(({ name, url, tagline }, index): Line[] => [
-          ...(index > 0 ? [blank] : []),
-          ...row(surface, 18, s(name, "bold"), [link(hostOf(url), url)]),
-          ...row(surface, 18, null, [s(tagline, "muted")]),
         ]),
       ),
   },
@@ -197,26 +183,14 @@ const commands: Record<string, Command> = {
 
   // Hidden: for people who type terminal things.
   whoami: { summary: "", hidden: true, run: (_args, surface) => ({ lines: welcome(surface) }) },
-  open: {
-    summary: "",
-    hidden: true,
-    run: (args, surface) => {
-      const target = args.join(" ").toLowerCase();
-      const project = projects.find((candidate) => target && candidate.name.toLowerCase().startsWith(target)) ?? projects[Number(target) - 1];
-      if (!project) return out([s("  usage: open <project>", "muted")]);
-      return surface === "web" ? { ...out([s("  opening "), link(hostOf(project.url), project.url)]), open: project.url } : out([s("  "), link(project.url, project.url)]);
-    },
-  },
-  ls: { summary: "", hidden: true, run: () => out([s("  about  experience  products  approach  contact", "muted")]) },
+  ls: { summary: "", hidden: true, run: () => out([s("  about  experience  approach  contact", "muted")]) },
   sudo: { summary: "", hidden: true, run: () => out([s("  Nice try.", "warn")]) },
 };
 
 const ALIASES: Record<string, string> = {
   "?": "help",
   man: "help",
-  work: "products",
-  projects: "products",
-  portfolio: "products",
+  work: "experience",
   cv: "experience",
   resume: "experience",
   jobs: "experience",

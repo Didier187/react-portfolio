@@ -255,7 +255,7 @@ const server = new ssh2.Server(
           interactive(stream, colour && pty, touch);
         });
 
-        // `ssh ssh.didierh.dev projects`: run one command and leave.
+        // `ssh ssh.didierh.dev experience`: run one command and leave.
         session.on("exec", (accept, _reject, details) => {
           const stream = accept();
           stream.on("error", () => {});
