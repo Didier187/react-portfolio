@@ -4,7 +4,7 @@
  *
  * Output is a list of lines; a line is a list of styled spans. Over SSH, text is wrapped to
  * WIDTH columns so it fits an 80-column terminal. On the web it isn't: the browser wraps it,
- * and `hang` keeps the wrapped part lined up under its column at any screen width.
+ * and two-column rows (see `row`) keep a real label column that stacks on small screens.
  */
 import { SITE_URL, SSH_HOST, SSH_LIVE, approach, contact, experience, profile, projects, stack } from "./profile.ts";
 
@@ -18,8 +18,11 @@ export interface Span {
   run?: string;
 }
 
-/** `hang`: web only, the column that wrapped text lines up under (default 2). */
-export type Line = Span[] & { hang?: number };
+/**
+ * Web only, set on two-column rows: `label` is how many leading spans form the label column
+ * (0 for a continuation row), and `hang` is that column's width including the 2-column margin.
+ */
+export type Line = Span[] & { label?: number; hang?: number };
 
 export type Surface = "web" | "ssh";
 
@@ -50,7 +53,6 @@ const s = (text: string, tone?: Tone): Span => (tone ? { text, tone } : { text }
 const link = (text: string, href: string): Span => ({ text, tone: "link", href });
 const cmd = (name: string): Span => ({ text: name, tone: "cmd", run: name });
 const blank: Line = [];
-const hang = (columns: number, spans: Span[]): Line => Object.assign(spans, { hang: columns });
 /** Every output is framed by one blank line above and below. */
 const out = (...lines: Line[]): Result => ({ lines: [blank, ...lines, blank] });
 
@@ -71,24 +73,25 @@ export function wrap(text: string, width = WIDTH, indent = ""): string[] {
   return lines;
 }
 
-/** Text indented by `indent` columns: wrapped here for SSH, left to the browser on the web. */
-const block = (text: string, indent: number, surface: Surface, tone?: Tone): Line[] =>
-  surface === "web"
-    ? [hang(indent, [s(" ".repeat(indent) + text, tone)])]
-    : wrap(text, WIDTH, " ".repeat(indent)).map((line) => [s(line, tone)]);
-
-const paragraph = (text: string, surface: Surface, tone?: Tone): Line[] => block(text, 2, surface, tone);
+/** Indented text: wrapped here for SSH, left to the browser (with a hanging indent) on the web. */
+const paragraph = (text: string, surface: Surface, tone?: Tone): Line[] =>
+  surface === "web" ? [[s(`  ${text}`, tone)]] : wrap(text, WIDTH, "  ").map((line) => [s(line, tone)]);
 
 const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-/** A label column and wrapped text that stays aligned under itself. */
-const columns = (label: string, text: string, width: number, surface: Surface, labelTone: Tone, textTone?: Tone): Line[] => {
-  if (surface === "web") return [hang(2 + width, [s(`  ${label.padEnd(width)}`, labelTone), s(text, textTone)])];
-  const [first = "", ...rest] = wrap(text, WIDTH - 2 - width);
-  return [
-    [s(`  ${label.padEnd(width)}`, labelTone), s(first, textTone)],
-    ...rest.map((line): Line => [s(`  ${" ".repeat(width)}`), s(line, textTone)]),
-  ];
+/**
+ * A two-column row: a label `width` columns wide (or none, to continue the row above), then text.
+ * SSH: padded, and a single plain text span is wrapped so it stays aligned under itself.
+ * Web: the label gets its own cell and the browser wraps the text; on small screens the label
+ * stacks above the text (.term-row in global.css).
+ */
+const row = (surface: Surface, width: number, label: Span | null, text: Span[]): Line[] => {
+  if (surface === "web") return [Object.assign(label ? [label, ...text] : [...text], { label: label ? 1 : 0, hang: width + 2 })];
+  const pad = (span: Span | null): Span => ({ ...(span ?? {}), text: `  ${(span?.text ?? "").padEnd(width)}` });
+  const [only] = text;
+  if (text.length !== 1 || !only || only.href || only.run) return [[pad(label), ...text]];
+  const [first = "", ...rest] = wrap(only.text, WIDTH - 2 - width);
+  return [[pad(label), { ...only, text: first }], ...rest.map((line): Line => [pad(null), { ...only, text: line }])];
 };
 
 const MENU = ["about", "experience", "products", "approach", "contact"];
@@ -126,8 +129,8 @@ const commands: Record<string, Command> = {
       out(
         ...experience.flatMap(({ years, company, role, summary }, index): Line[] => [
           ...(index > 0 ? [blank] : []),
-          hang(14, [s(`  ${years.padEnd(12)}`, "muted"), s(company.padEnd(16), "bold"), s(role, "accent")]),
-          ...(summary ? block(summary, 14, surface, "muted") : []),
+          ...row(surface, 12, s(years, "muted"), [s(company.padEnd(16), "bold"), s(role, "accent")]),
+          ...(summary ? row(surface, 12, null, [s(summary, "muted")]) : []),
         ]),
       ),
   },
@@ -138,8 +141,8 @@ const commands: Record<string, Command> = {
       out(
         ...projects.flatMap(({ name, url, tagline }, index): Line[] => [
           ...(index > 0 ? [blank] : []),
-          hang(20, [s(`  ${name.padEnd(18)}`, "bold"), link(hostOf(url), url)]),
-          ...block(tagline, 20, surface, "muted"),
+          ...row(surface, 18, s(name, "bold"), [link(hostOf(url), url)]),
+          ...row(surface, 18, null, [s(tagline, "muted")]),
         ]),
       ),
   },
@@ -148,19 +151,19 @@ const commands: Record<string, Command> = {
     summary: "how I work",
     run: (_args, surface) =>
       out(
-        ...approach.flatMap(([label, text], index): Line[] => [...(index > 0 ? [blank] : []), ...columns(label, text, 13, surface, "accent")]),
+        ...approach.flatMap(([label, text], index): Line[] => [...(index > 0 ? [blank] : []), ...row(surface, 13, s(label, "accent"), [s(text)])]),
         blank,
-        ...columns("stack", stack, 13, surface, "accent", "muted"),
+        ...row(surface, 13, s("stack", "accent"), [s(stack, "muted")]),
       ),
   },
 
   contact: {
     summary: "how to reach me",
-    run: () =>
+    run: (_args, surface) =>
       out(
-        [s("  email     ", "accent"), link(contact.email, `mailto:${contact.email}`)],
-        [s("  linkedin  ", "accent"), link(hostOf(contact.linkedin), contact.linkedin)],
-        [s("  github    ", "accent"), link(hostOf(contact.github), contact.github)],
+        ...row(surface, 10, s("email", "accent"), [link(contact.email, `mailto:${contact.email}`)]),
+        ...row(surface, 10, s("linkedin", "accent"), [link(hostOf(contact.linkedin), contact.linkedin)]),
+        ...row(surface, 10, s("github", "accent"), [link(hostOf(contact.github), contact.github)]),
       ),
   },
 

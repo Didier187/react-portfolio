@@ -7,7 +7,7 @@ interface Props {
 const { line } = Astro.props;
 ---
 
-<div class="term-line" style={line.hang ? `--hang: ${line.hang}ch` : undefined}>
+<div class="term-line">
   {
     line.map((span) =>
       span.run ? (

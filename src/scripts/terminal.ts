@@ -9,29 +9,43 @@ const HISTORY_KEY = "terminal-history";
 function renderLine(line: Line): HTMLDivElement {
   const row = document.createElement("div");
   row.className = "term-line";
-  if (line.hang) row.style.setProperty("--hang", `${line.hang}ch`);
-  for (const span of line) {
-    let element: HTMLElement;
-    if (span.run) {
-      element = document.createElement("button");
-      (element as HTMLButtonElement).type = "button";
-      element.dataset.run = span.run;
-    } else if (span.href) {
-      const anchor = document.createElement("a");
-      anchor.href = span.href;
-      if (span.href.startsWith("http")) {
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-      }
-      element = anchor;
-    } else {
-      element = document.createElement("span");
-    }
-    element.className = span.tone ? `t t-${span.tone}` : "t";
-    element.textContent = span.text;
-    row.append(element);
+  if (line.label === undefined) {
+    row.append(...line.map(renderSpan));
+    return row;
   }
+  // Two-column row: label cell + text cell (see .term-row in global.css).
+  row.classList.add("term-row");
+  row.style.setProperty("--hang", `${line.hang}ch`);
+  const label = document.createElement("span");
+  const text = document.createElement("span");
+  label.className = "col-label";
+  text.className = "col-text";
+  label.append(...line.slice(0, line.label).map(renderSpan));
+  text.append(...line.slice(line.label).map(renderSpan));
+  row.append(label, text);
   return row;
+}
+
+function renderSpan(span: Line[number]): HTMLElement {
+  let element: HTMLElement;
+  if (span.run) {
+    element = document.createElement("button");
+    (element as HTMLButtonElement).type = "button";
+    element.dataset.run = span.run;
+  } else if (span.href) {
+    const anchor = document.createElement("a");
+    anchor.href = span.href;
+    if (span.href.startsWith("http")) {
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+    }
+    element = anchor;
+  } else {
+    element = document.createElement("span");
+  }
+  element.className = span.tone ? `t t-${span.tone}` : "t";
+  element.textContent = span.text;
+  return element;
 }
 
 export function startTerminal(root: HTMLElement): void {

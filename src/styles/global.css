@@ -227,9 +227,40 @@ html[data-theme="light"] .terminal {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   min-height: 1.6em;
-  /* Hanging indent: wrapped text lines up under its column (--hang, set per line), not the margin. */
-  padding-left: var(--hang, 2ch);
-  text-indent: calc(-1 * var(--hang, 2ch));
+  /* Hanging indent: wrapped text lines up under the text, not the margin. */
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* Two-column rows (label | text). --hang is the label column's width, set per row. */
+.term-row {
+  display: grid;
+  grid-template-columns: var(--hang) minmax(0, 1fr);
+  padding-left: 0;
+  text-indent: 0;
+}
+.col-label {
+  padding-left: 2ch;
+}
+.col-text {
+  grid-column: 2;
+}
+
+/* Phones: the label goes on its own line and the text sits under it, indented. */
+@media (max-width: 480px) {
+  .term-row {
+    display: block;
+  }
+  .col-label,
+  .col-text {
+    display: block;
+  }
+  .col-label:empty {
+    display: none;
+  }
+  .col-text {
+    padding-left: 4ch;
+  }
 }
 
 .t-accent {
