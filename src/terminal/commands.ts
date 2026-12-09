@@ -2,8 +2,9 @@
  * The terminal: commands and what they print. Shared by the front page (rendered as HTML)
  * and the SSH server (rendered as ANSI), so both always say the same thing.
  *
- * Output is a list of lines; a line is a list of styled spans. Keep lines within ~76 columns
- * so they fit an 80-column terminal.
+ * Output is a list of lines; a line is a list of styled spans. Over SSH, text is wrapped to
+ * WIDTH columns so it fits an 80-column terminal. On the web it isn't: the browser wraps it,
+ * and `hang` keeps the wrapped part lined up under its column at any screen width.
  */
 import { SITE_URL, SSH_HOST, SSH_LIVE, approach, contact, experience, profile, projects, stack } from "./profile.ts";
 
@@ -17,7 +18,8 @@ export interface Span {
   run?: string;
 }
 
-export type Line = Span[];
+/** `hang`: web only, the column that wrapped text lines up under (default 2). */
+export type Line = Span[] & { hang?: number };
 
 export type Surface = "web" | "ssh";
 
@@ -48,6 +50,7 @@ const s = (text: string, tone?: Tone): Span => (tone ? { text, tone } : { text }
 const link = (text: string, href: string): Span => ({ text, tone: "link", href });
 const cmd = (name: string): Span => ({ text: name, tone: "cmd", run: name });
 const blank: Line = [];
+const hang = (columns: number, spans: Span[]): Line => Object.assign(spans, { hang: columns });
 /** Every output is framed by one blank line above and below. */
 const out = (...lines: Line[]): Result => ({ lines: [blank, ...lines, blank] });
 
@@ -68,12 +71,19 @@ export function wrap(text: string, width = WIDTH, indent = ""): string[] {
   return lines;
 }
 
-const paragraph = (text: string, tone?: Tone): Line[] => wrap(text, WIDTH, "  ").map((line) => [s(line, tone)]);
+/** Text indented by `indent` columns: wrapped here for SSH, left to the browser on the web. */
+const block = (text: string, indent: number, surface: Surface, tone?: Tone): Line[] =>
+  surface === "web"
+    ? [hang(indent, [s(" ".repeat(indent) + text, tone)])]
+    : wrap(text, WIDTH, " ".repeat(indent)).map((line) => [s(line, tone)]);
+
+const paragraph = (text: string, surface: Surface, tone?: Tone): Line[] => block(text, 2, surface, tone);
 
 const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 /** A label column and wrapped text that stays aligned under itself. */
-const columns = (label: string, text: string, width: number, labelTone: Tone, textTone?: Tone): Line[] => {
+const columns = (label: string, text: string, width: number, surface: Surface, labelTone: Tone, textTone?: Tone): Line[] => {
+  if (surface === "web") return [hang(2 + width, [s(`  ${label.padEnd(width)}`, labelTone), s(text, textTone)])];
   const [first = "", ...rest] = wrap(text, WIDTH - 2 - width);
   return [
     [s(`  ${label.padEnd(width)}`, labelTone), s(first, textTone)],
@@ -88,14 +98,14 @@ const menu = (): Line => [s("  "), ...MENU.flatMap((name, index) => (index === 0
 // ─── Welcome ──────────────────────────────────────────────────
 
 /** Shown on connect and on the front page. */
-export function welcome(): Line[] {
+export function welcome(surface: Surface): Line[] {
   return [
     blank,
     [s(`  ${profile.name}`, "bold")],
     [s(`  ${profile.role} · ${profile.location}`, "muted")],
     [s(`  ${profile.now}`, "muted")],
     blank,
-    ...paragraph(profile.intro),
+    ...paragraph(profile.intro, surface),
     blank,
     menu(),
     blank,
@@ -107,40 +117,40 @@ export function welcome(): Line[] {
 const commands: Record<string, Command> = {
   about: {
     summary: "who I am",
-    run: () => out(...profile.about.flatMap((text, index) => (index === 0 ? paragraph(text) : [blank, ...paragraph(text)]))),
+    run: (_args, surface) => out(...profile.about.flatMap((text, index) => (index === 0 ? paragraph(text, surface) : [blank, ...paragraph(text, surface)]))),
   },
 
   experience: {
     summary: "where I've worked",
-    run: () =>
+    run: (_args, surface) =>
       out(
         ...experience.flatMap(({ years, company, role, summary }, index): Line[] => [
           ...(index > 0 ? [blank] : []),
-          [s(`  ${years.padEnd(12)}`, "muted"), s(company.padEnd(16), "bold"), s(role, "accent")],
-          ...(summary ? wrap(summary, WIDTH, `  ${" ".repeat(12)}`).map((line): Line => [s(line, "muted")]) : []),
+          hang(14, [s(`  ${years.padEnd(12)}`, "muted"), s(company.padEnd(16), "bold"), s(role, "accent")]),
+          ...(summary ? block(summary, 14, surface, "muted") : []),
         ]),
       ),
   },
 
   products: {
     summary: "what I've built and shipped",
-    run: () =>
+    run: (_args, surface) =>
       out(
         ...projects.flatMap(({ name, url, tagline }, index): Line[] => [
           ...(index > 0 ? [blank] : []),
-          [s(`  ${name.padEnd(18)}`, "bold"), link(hostOf(url), url)],
-          ...wrap(tagline, WIDTH, `  ${" ".repeat(18)}`).map((line): Line => [s(line, "muted")]),
+          hang(20, [s(`  ${name.padEnd(18)}`, "bold"), link(hostOf(url), url)]),
+          ...block(tagline, 20, surface, "muted"),
         ]),
       ),
   },
 
   approach: {
     summary: "how I work",
-    run: () =>
+    run: (_args, surface) =>
       out(
-        ...approach.flatMap(([label, text], index): Line[] => [...(index > 0 ? [blank] : []), ...columns(label, text, 13, "accent")]),
+        ...approach.flatMap(([label, text], index): Line[] => [...(index > 0 ? [blank] : []), ...columns(label, text, 13, surface, "accent")]),
         blank,
-        ...columns("stack", stack, 13, "accent", "muted"),
+        ...columns("stack", stack, 13, surface, "accent", "muted"),
       ),
   },
 
@@ -183,7 +193,7 @@ const commands: Record<string, Command> = {
   },
 
   // Hidden: for people who type terminal things.
-  whoami: { summary: "", hidden: true, run: () => ({ lines: welcome() }) },
+  whoami: { summary: "", hidden: true, run: (_args, surface) => ({ lines: welcome(surface) }) },
   open: {
     summary: "",
     hidden: true,

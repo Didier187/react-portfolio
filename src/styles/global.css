@@ -218,13 +218,18 @@ html[data-theme="light"] .terminal {
   scrollbar-color: rgba(143, 244, 253, 0.25) transparent;
 }
 
+/* Same measure as the SSH output (72 columns plus the 2-column margin). */
+.terminal-output {
+  max-width: 74ch;
+}
+
 .term-line {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   min-height: 1.6em;
-  /* Hanging indent: on narrow screens wrapped text lines up under the text, not the margin. */
-  padding-left: 2ch;
-  text-indent: -2ch;
+  /* Hanging indent: wrapped text lines up under its column (--hang, set per line), not the margin. */
+  padding-left: var(--hang, 2ch);
+  text-indent: calc(-1 * var(--hang, 2ch));
 }
 
 .t-accent {

@@ -88,7 +88,7 @@ function interactive(stream: ServerChannel, colour: boolean, onActivity: () => v
 
   const redraw = () => write(`\r${ESC}2K${prompt}${buffer}`);
 
-  writeLines(welcome());
+  writeLines(welcome("ssh"));
   write(prompt);
 
   const submit = () => {

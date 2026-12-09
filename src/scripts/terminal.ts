@@ -9,6 +9,7 @@ const HISTORY_KEY = "terminal-history";
 function renderLine(line: Line): HTMLDivElement {
   const row = document.createElement("div");
   row.className = "term-line";
+  if (line.hang) row.style.setProperty("--hang", `${line.hang}ch`);
   for (const span of line) {
     let element: HTMLElement;
     if (span.run) {

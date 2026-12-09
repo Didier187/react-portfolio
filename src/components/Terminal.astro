@@ -7,7 +7,7 @@ import { PROMPT_HOST, PROMPT_USER, welcome } from "../terminal/commands.ts";
   <div class="terminal-bar" aria-hidden="true">{PROMPT_USER}@{PROMPT_HOST}</div>
   <div class="terminal-screen" data-terminal-screen>
     <div class="terminal-output" data-terminal-output role="log" aria-live="polite">
-      {welcome().map((line) => <TerminalLine line={line} />)}
+      {welcome("web").map((line) => <TerminalLine line={line} />)}
     </div>
     <form class="terminal-input" data-terminal-form autocomplete="off">
       <label for="terminal-command" class="terminal-prompt">
